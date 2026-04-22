@@ -51,7 +51,8 @@ setting up a development environment using the official Directus repository.
 ### Set up the test website
 
 1. Clone this repository, open it in a new window in your code editor on the `main` branch
-2. Add the env vars to `.env` and make sure to provide `<your-token>` and the correct `DIRECTUS_URL`.
+2. Install dependencies: `pnpm i`
+3. Add the env vars to `.env` and make sure to provide `<your-token>` and the correct `DIRECTUS_URL`.
 
    ```sh
    DIRECTUS_URL=http://localhost:8080
@@ -60,22 +61,54 @@ setting up a development environment using the official Directus repository.
    NUXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 
-3. Apply the Directus template with the [directus-template-cli](https://www.npmjs.com/package/directus-template-cli) to
-   populate your instance with the required schema and content. Make sure to replace `<directus-url>` with your Directus
-   URL and `<your-token>` with the token you generated earlier.
+4. Apply the Directus template with the [directus-template-cli](https://www.npmjs.com/package/directus-template-cli) to
+   populate your instance with the required schema and content. Run this from the repo root and make sure to replace
+   `<directus-url>` with your Directus URL and `<your-token>` with the token you generated earlier.
 
    ```sh
-   npx directus-template-cli@latest apply -p --templateLocation=template --templateType=local --directusUrl=<directus-url> --directusToken=<your-token>
+   npx directus-template-cli@latest apply -p --templateLocation=./template --templateType=local --directusUrl=<directus-url> --directusToken=<your-token>
    ```
 
-### Build and run the test website
+### Run the test website
 
-1. Then install the test-website dependencies: `pnpm i`
-2. Run the test-website with `pnpm visual-editing:ssr--refresh`
+Run the test website with `pnpm visual-editing:ssr--refresh`.
 
 > [!NOTE]
 >
 > See the description of the different “Test Modes” below
+
+### (Optional) Develop against a local `@directus/visual-editing` build
+
+By default, `pnpm i` pulls the latest published `@directus/visual-editing` from npm. To test against your local working
+copy inside the `directus/directus` monorepo, link it:
+
+1. In the monorepo, build the library (watch mode recommended during active dev):
+
+   ```sh
+   pnpm --filter visual-editing build
+   # or: pnpm --filter visual-editing dev
+   ```
+
+2. Register the local package globally:
+
+   ```sh
+   cd packages/visual-editing
+   pnpm link --global
+   ```
+
+3. In this test-website repo, consume the linked version:
+
+   ```sh
+   pnpm link --global @directus/visual-editing
+   ```
+
+To revert to the npm version: `pnpm unlink --global @directus/visual-editing && pnpm i`.
+
+> [!NOTE]
+>
+> The `monolith` test mode copies `node_modules/@directus/visual-editing/dist/visual-editing.js` to the built output.
+> When linked, it reads from your local build — re-run `pnpm --filter visual-editing build` after library changes (or
+> use `dev` watch mode).
 
 ### Set up Directus Visual Editor module
 
