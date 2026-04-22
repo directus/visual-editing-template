@@ -1,7 +1,7 @@
 {
-	"name": "directus-simple-cms-nuxt-starter",
+	"name": "visual-editing-test-website",
 	"repository": {
-		"url": "https://github.com/directus-labs/starters"
+		"url": "https://github.com/directus/visual-editing-test-website"
 	},
 	"private": true,
 	"type": "module",
@@ -49,7 +49,7 @@
 	},
 	"dependencies": {
 		"@directus/sdk": "21.1.0",
-		"@directus/visual-editing": "link:..",
+		"@directus/visual-editing": "latest",
 		"@formkit/auto-animate": "0.9.0",
 		"@nuxt/icon": "2.2.1",
 		"@nuxt/image": "2.0.0",
