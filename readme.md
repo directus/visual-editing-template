@@ -1,11 +1,9 @@
+# Visual Editing Test Website
+
 > [!NOTE]
 >
 > The following test website and guide are intended to be used for testing and development purposes, not for production
 > use!
-
-# Test Website
-
-This test website is based on the Simple CMS Starter Template of [@directus-labs](https://github.com/directus-labs/).
 
 ## Setup Instructions
 
@@ -52,10 +50,8 @@ setting up a development environment using the official Directus repository.
 
 ### Set up the test website
 
-The test website lives at `packages/visual-editing/test-website` inside this repository.
-
-1. Add the env vars to `packages/visual-editing/test-website/.env` and make sure to provide `<your-token>` and the
-   correct `DIRECTUS_URL`
+1. Clone this repository, open it in a new window in your code editor on the `main` branch
+2. Add the env vars to `.env` and make sure to provide `<your-token>` and the correct `DIRECTUS_URL`.
 
    ```sh
    DIRECTUS_URL=http://localhost:8080
@@ -64,22 +60,18 @@ The test website lives at `packages/visual-editing/test-website` inside this rep
    NUXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 
-2. Apply the Directus template to populate your instance with the required schema and content. Make sure to replace
-   `<directus-url>` with your Directus URL and `<your-token>` with the token you generated earlier.
+3. Apply the Directus template with the [directus-template-cli](https://www.npmjs.com/package/directus-template-cli) to
+   populate your instance with the required schema and content. Make sure to replace `<directus-url>` with your Directus
+   URL and `<your-token>` with the token you generated earlier.
 
    ```sh
-   npx directus-template-cli@latest apply -p --templateLocation='https://github.com/directus/visual-editing-template' --templateType='github' --directusUrl=<directus-url> --directusToken=<your-token>
+   npx directus-template-cli@latest apply -p --templateLocation=template --templateType=local --directusUrl=<directus-url> --directusToken=<your-token>
    ```
 
-### Build and run the library + test website
+### Build and run the test website
 
-The `@directus/visual-editing` package and the test website are both part of this monorepo, so a single install from the
-repository root covers both.
-
-1. From the repository root, install dependencies: `pnpm i`
-2. Build all packages: `pnpm build` (or only the visual editing package: `pnpm --filter @directus/visual-editing build`)
-3. From `packages/visual-editing/test-website`, run one of the [test modes](#test-modes), e.g.
-   `pnpm visual-editing:ssr--refresh` (recommended)
+1. Then install the test-website dependencies: `pnpm i`
+2. Run the test-website with `pnpm visual-editing:ssr--refresh`
 
 > [!NOTE]
 >
@@ -89,21 +81,14 @@ repository root covers both.
 
 1. Switch to Directus Studio
 2. Enable the Visual Editor module in settings
-3. Add the following URLs to the Visual Editor settings (on the settings page)
+3. Add the following URL to the Visual Editor settings (on the settings page)
    - `http://localhost:3000?version={{$version}}`
-
-     > [!NOTE]
-     >
-     > The last two URLs are for testing purposes only. You do not need to add every page URL of your website to access
-     > them with the Visual Editor.
-
 4. Open the Visual Editor Module
 
 ## Test Modes
 
-Use the following commands (from `packages/visual-editing/test-website`) to run predefined test environments. Find the
-corresponding code by searching for `useVisualEditingTest` or `testCase` in the test-website directory to see how it is
-set up.
+Use the following commands to run predefined test environments. Find the corresponding code by searching for
+`useVisualEditingTest` or `testCase` in the test-website directory to see how it is set up.
 
 > [!NOTE]
 >
@@ -172,3 +157,12 @@ pnpm visual-editing:ssg # http://localhost:3000/blog/why-steampunk-rabbits-are-t
   - Exactly the same as `refresh` above, except that it is only available for SSG and on a blog page `/blog/[slug]`
   - Rendering modes: `ssg`
   - Search for `testCase === 'refresh-ssg’`
+
+## Credits
+
+Based on the [Simple Website CMS starter template](https://github.com/directus-labs/directus-templates) by Directus
+Labs.
+
+## License
+
+MIT

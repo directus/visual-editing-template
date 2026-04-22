@@ -17,3 +17,4 @@ directus/uploads
 directus/dbs
 directus/extensions/.registry
 pnpm-lock.yaml
+.directus-template-cli
