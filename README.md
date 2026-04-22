@@ -99,17 +99,16 @@ copy inside the `directus/directus` monorepo, link it:
 2. Register the local package globally:
 
    ```sh
-   cd packages/visual-editing
-   pnpm link --global
+   pnpm --filter visual-editing link:global
    ```
 
 3. In this test-website repo, consume the linked version:
 
    ```sh
-   pnpm link --global @directus/visual-editing
+   pnpm link:package
    ```
 
-To revert to the npm version: `pnpm unlink --global @directus/visual-editing && pnpm i`.
+To revert to the npm version: `pnpm unlink:package && pnpm i`.
 
 > [!NOTE]
 >
