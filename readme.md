@@ -61,9 +61,16 @@ setting up a development environment using the official Directus repository.
    NUXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 
-4. Apply the Directus template with the [directus-template-cli](https://www.npmjs.com/package/directus-template-cli) to
-   populate your instance with the required schema and content. Run this from the repo root and make sure to replace
-   `<directus-url>` with your Directus URL and `<your-token>` with the token you generated earlier.
+4. Now, install the Directus template.
+
+   ```sh
+   cd template && npm run setup-directus
+   ```
+
+   On Windows, apply the Directus template with the
+   [directus-template-cli](https://www.npmjs.com/package/directus-template-cli) to populate your instance with the
+   required schema and content. Run this from the repo root and make sure to replace `<directus-url>` with your Directus
+   URL and `<your-token>` with the token you generated earlier.
 
    ```sh
    npx directus-template-cli@latest apply -p --templateLocation=./template --templateType=local --directusUrl=<directus-url> --directusToken=<your-token>
