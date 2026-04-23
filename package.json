@@ -16,8 +16,6 @@
 		"lint": "eslint --cache .",
 		"format": "prettier --write \"**/*.{md,y?(a)ml,json,vue}\"",
 		"generate:types": "node ./scripts/generate-types.js",
-		"link:package": "pnpm link --global @directus/visual-editing",
-		"unlink:package": "pnpm unlink --global @directus/visual-editing",
 		"visual-editing:dev": "pnpm dev",
 		"visual-editing:dev--refresh-all": "NUXT_PUBLIC_TEST_CASE=refresh-all pnpm dev",
 		"visual-editing:dev--refresh": "NUXT_PUBLIC_TEST_CASE=refresh pnpm dev",

@@ -84,37 +84,26 @@ Run the test website with `pnpm visual-editing:ssr--refresh`.
 >
 > See the description of the different “Test Modes” below
 
-### (Optional) Develop against a local `@directus/visual-editing` build
+### Develop against a local `@directus/visual-editing` source
 
-By default, `pnpm i` pulls the latest published `@directus/visual-editing` from npm. To test against your local working
-copy inside the `directus/directus` monorepo, link it:
+By default, `pnpm i` pulls the latest published `@directus/visual-editing` from npm and it is consumed from
+`node_modules` as installed. To test against your local working copy inside the `directus/directus` monorepo, set
+`DIRECTUS_LOCAL_PATH` in `.env` to point to your monorepo checkout:
 
-1. In the monorepo, build the library (watch mode recommended during active dev):
+```sh
+DIRECTUS_LOCAL_PATH=../directus
+```
 
-   ```sh
-   pnpm --filter visual-editing build
-   # or: pnpm --filter visual-editing dev
-   ```
-
-2. Register the local package globally:
-
-   ```sh
-   pnpm --filter visual-editing link:global
-   ```
-
-3. In this test-website repo, consume the linked version:
-
-   ```sh
-   pnpm link:package
-   ```
-
-To revert to the npm version: `pnpm unlink:package && pnpm i`.
+When set, Vite aliases `@directus/visual-editing` directly to the package source
+(`packages/visual-editing/src/index.ts`) — no build step is required in the monorepo, edits are picked up on dev-server
+reload. Unset (or comment out) the var to fall back to the installed npm package in `node_modules`.
 
 > [!NOTE]
 >
-> The `monolith` test mode copies `node_modules/@directus/visual-editing/dist/visual-editing.js` to the built output.
-> When linked, it reads from your local build — re-run `pnpm --filter visual-editing build` after library changes (or
-> use `dev` watch mode).
+> The `monolith` test mode serves `visual-editing.js` via a plain `<script>` tag, so it needs a pre-bundled file. When
+> `DIRECTUS_LOCAL_PATH` is set, the build copies from
+> `<DIRECTUS_LOCAL_PATH>/packages/visual-editing/dist/visual-editing.js` instead of `node_modules`, so a build step in
+> the monorepo (`pnpm --filter visual-editing build`) is still required before running `pnpm visual-editing:monolith`.
 
 ### Set up Directus Visual Editor module
 

@@ -106,7 +106,13 @@ export default defineNuxtConfig({
 					pages.forEach((page) => (page.mode = 'server'));
 				},
 				'nitro:build:public-assets'() {
-					const sourceFile = path.join(__dirname, 'node_modules/@directus/visual-editing/dist', 'visual-editing.js');
+					const sourceFile = process.env.DIRECTUS_LOCAL_PATH
+						? path.resolve(
+								__dirname,
+								process.env.DIRECTUS_LOCAL_PATH,
+								'packages/visual-editing/dist/visual-editing.js',
+							)
+						: path.join(__dirname, 'node_modules/@directus/visual-editing/dist', 'visual-editing.js');
 					const destFile = path.join(__dirname, '.output/public', 'visual-editing.js');
 					fs.copyFile(sourceFile, destFile, () => {});
 				},
@@ -141,4 +147,19 @@ export default defineNuxtConfig({
 		// available via `const { public: { visualEditingTestEnv, testCase } } = useRuntimeConfig()`
 		runtimeConfig: { public: { visualEditingTestEnv: 'dev', testCase: 'basic' } },
 	},
+
+	...(process.env.DIRECTUS_LOCAL_PATH
+		? {
+				vite: {
+					resolve: {
+						alias: {
+							'@directus/visual-editing': path.resolve(
+								__dirname,
+								process.env.DIRECTUS_LOCAL_PATH + '/packages/visual-editing/src/index.ts',
+							),
+						},
+					},
+				},
+			}
+		: {}),
 });
