@@ -1,0 +1,13 @@
+{
+  "directusTemplate": true,
+  "description": "Directus template data used to test the Visual Editing feature of Directus Studio.",
+  "files": [
+    "src"
+  ],
+  "name": "directus-template-simple-website-cms-ve",
+  "templateName": "Simple Website CMS VE",
+  "version": "1.0.0-ve",
+  "scripts": {
+    "setup-directus": "source ../.env && npx directus-template-cli@latest apply -p --directusUrl=$DIRECTUS_URL --templateLocation='.' --templateType='local' --directusToken=$DIRECTUS_SERVER_TOKEN"
+  }
+}
