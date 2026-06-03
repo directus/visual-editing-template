@@ -8,7 +8,7 @@ const route = useRoute();
 const permalink = `/${((route.params.permalink as string[]) || []).join('/')}`;
 const version = route.query.version as string | undefined;
 
-const { $directus, $readItemWithVersionFallbackToMain } = useNuxtApp();
+const { $directus, $readItemsWithVersionFallbackToMain } = useNuxtApp();
 
 const {
 	data: pageData,
@@ -16,18 +16,6 @@ const {
 	refresh,
 } = await useAsyncData(`page-data-${permalink}`, async () => {
 	try {
-		const pages = await $directus.request(
-			readItems('pages', {
-				filter: { permalink: { _eq: permalink } },
-				limit: 1,
-				fields: ['id'],
-			}),
-		);
-
-		if (!pages.length) {
-			throw createError({ statusCode: 404, statusMessage: 'Page not found' });
-		}
-
 		const fields = [
 			'title',
 			'id',
@@ -117,14 +105,24 @@ const {
 			},
 		];
 
-		const query = {
-			fields: fields,
-			deep: {
-				blocks: { _sort: ['sort'], _filter: { hide_block: { _neq: true } } },
+		const pages = await $readItemsWithVersionFallbackToMain(
+			'pages',
+			{
+				filter: { permalink: { _eq: permalink } },
+				limit: 1,
+				fields: fields,
+				deep: {
+					blocks: { _sort: ['sort'], _filter: { hide_block: { _neq: true } } },
+				},
 			},
-		};
+			version,
+		);
 
-		const page = await $readItemWithVersionFallbackToMain('pages', pages[0]!.id, query, version);
+		if (!pages.length) {
+			throw createError({ statusCode: 404, statusMessage: 'Page not found' });
+		}
+
+		const page = pages[0];
 
 		if (Array.isArray(page?.blocks)) {
 			for (const block of page.blocks as PageBlock[]) {
@@ -138,25 +136,14 @@ const {
 					const blockPost = block.item as BlockPost;
 					const limit = blockPost.limit ?? 6;
 
-					const postIds = await $directus.request(
-						readItems('posts', {
-							fields: ['id'],
-							filter: { status: { _eq: 'published' } },
+					const posts = (await $readItemsWithVersionFallbackToMain(
+						'posts',
+						{
+							fields: ['id', 'title', 'description', 'slug', 'image', 'published_at'],
 							sort: ['-published_at'],
 							limit,
-						}),
-					);
-					const posts = (await Promise.all(
-						postIds.map((p) =>
-							$readItemWithVersionFallbackToMain(
-								'posts',
-								p.id,
-								{
-									fields: ['id', 'title', 'description', 'slug', 'image', 'published_at'],
-								},
-								version,
-							),
-						),
+						},
+						version,
 					)) as Post[];
 
 					(block.item as BlockPost & { posts: Post[] }).posts = posts;

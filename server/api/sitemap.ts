@@ -11,7 +11,6 @@ export default defineSitemapEventHandler(async () => {
 
 		const posts = await directusServer.request(
 			readItems('posts', {
-				filter: { status: { _eq: 'published' } },
 				fields: ['slug'],
 			}),
 		);
