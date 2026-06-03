@@ -14,28 +14,23 @@ const runtimeConfig = useRuntimeConfig();
 
 const { data: post, refresh: refresh } = await useAsyncData<Post>(`posts-${slug}`, async () => {
 	try {
-		const { $directus, $readItemWithVersionFallbackToMain } = useNuxtApp();
+		const { $readItemsWithVersionFallbackToMain } = useNuxtApp();
 
-		const posts = await $directus.request(
-			readItems('posts', {
-				filter: { slug: { _eq: slug }, status: { _eq: 'published' } },
+		const posts = (await $readItemsWithVersionFallbackToMain(
+			'posts',
+			{
+				filter: { slug: { _eq: slug } },
 				limit: 1,
-				fields: ['id'],
-			}),
-		);
+				fields: ['id', 'title', 'content', 'status', 'image', 'description', 'author'],
+			},
+			version,
+		)) as Post[];
 
 		if (!posts.length) {
 			throw createError({ statusCode: 404, message: `Post not found: ${slug}` });
 		}
 
-		return (await $readItemWithVersionFallbackToMain(
-			'posts',
-			posts[0]!.id,
-			{
-				fields: ['id', 'title', 'content', 'status', 'image', 'description', 'author'],
-			},
-			version,
-		)) as Post;
+		return posts[0];
 	} catch (err: unknown) {
 		if (err && typeof err === 'object' && 'statusCode' in err) throw err;
 		throw createError({ statusCode: 500, message: `Failed to fetch post: ${slug}` });
@@ -45,21 +40,18 @@ const { data: post, refresh: refresh } = await useAsyncData<Post>(`posts-${slug}
 const { data: relatedPosts, refresh: relatedPostsRefresh } = await useAsyncData<Post[]>(
 	`related-posts-${slug}`,
 	async () => {
-		const { $directus, $readItemWithVersionFallbackToMain } = useNuxtApp();
+		const { $readItemsWithVersionFallbackToMain } = useNuxtApp();
 
 		try {
-			const ids = await $directus.request(
-				readItems('posts', {
-					filter: { status: { _eq: 'published' }, slug: { _neq: slug } },
-					fields: ['id'],
+			return (await $readItemsWithVersionFallbackToMain(
+				'posts',
+				{
+					filter: { slug: { _neq: slug } },
+					fields: ['id', 'title', 'image', 'slug'],
 					limit: 2,
-				}),
-			);
-			return (await Promise.all(
-				ids.map((p) =>
-					$readItemWithVersionFallbackToMain('posts', p.id, { fields: ['id', 'title', 'image', 'slug'] }, version),
-				),
-			)) as unknown as Post[];
+				},
+				version,
+			)) as Post[];
 		} catch (err: unknown) {
 			if (err && typeof err === 'object' && 'statusCode' in err) throw err;
 			throw createError({ statusCode: 500, message: 'Failed to fetch related posts' });

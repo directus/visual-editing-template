@@ -28,7 +28,6 @@ export default defineEventHandler(async (event) => {
 				readItems('posts', {
 					filter: {
 						_and: [
-							{ status: { _eq: 'published' } },
 							{
 								_or: [
 									{ title: { _contains: search } },

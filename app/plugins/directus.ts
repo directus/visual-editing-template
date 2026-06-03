@@ -1,4 +1,4 @@
-import { createDirectus, rest, staticToken, readItem } from '@directus/sdk';
+import { createDirectus, rest, staticToken, readItem, readItems } from '@directus/sdk';
 
 export default defineNuxtPlugin(() => {
 	const token = useRuntimeConfig().public.dontDoThisInProductionToken || useRuntimeConfig().directusServerToken;
@@ -15,6 +15,7 @@ export default defineNuxtPlugin(() => {
 		provide: {
 			directus,
 			readItemWithVersionFallbackToMain,
+			readItemsWithVersionFallbackToMain,
 		},
 	};
 
@@ -24,7 +25,7 @@ export default defineNuxtPlugin(() => {
 		query: Record<string, unknown>,
 		version: string | undefined,
 	) {
-		if (!version || version === 'main') {
+		if (!version || version === 'main' || version === 'published') {
 			return await directus.request(readItem(collection, item, query));
 		}
 
@@ -37,6 +38,27 @@ export default defineNuxtPlugin(() => {
 			);
 		} catch {
 			return await directus.request(readItem(collection, item, query));
+		}
+	}
+
+	async function readItemsWithVersionFallbackToMain(
+		collection: string,
+		query: Record<string, unknown>,
+		version: string | undefined,
+	) {
+		if (!version || version === 'main' || version === 'published') {
+			return await directus.request(readItems(collection, query));
+		}
+
+		try {
+			return await directus.request(
+				readItems(collection, {
+					...query,
+					version: version,
+				}),
+			);
+		} catch {
+			return await directus.request(readItems(collection, query));
 		}
 	}
 });

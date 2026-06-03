@@ -107,11 +107,7 @@ export default defineNuxtConfig({
 				},
 				'nitro:build:public-assets'() {
 					const sourceFile = process.env.DIRECTUS_LOCAL_PATH
-						? path.resolve(
-								__dirname,
-								process.env.DIRECTUS_LOCAL_PATH,
-								'packages/visual-editing/dist/visual-editing.js',
-							)
+						? path.resolve(__dirname, process.env.DIRECTUS_LOCAL_PATH, 'packages/visual-editing/dist/visual-editing.js')
 						: path.join(__dirname, 'node_modules/@directus/visual-editing/dist', 'visual-editing.js');
 					const destFile = path.join(__dirname, '.output/public', 'visual-editing.js');
 					fs.copyFile(sourceFile, destFile, () => {});
@@ -157,6 +153,7 @@ export default defineNuxtConfig({
 								__dirname,
 								process.env.DIRECTUS_LOCAL_PATH + '/packages/visual-editing/src/index.ts',
 							),
+							'@directus/sdk': path.resolve(__dirname, process.env.DIRECTUS_LOCAL_PATH + '/sdk/dist/index.js'),
 						},
 					},
 				},

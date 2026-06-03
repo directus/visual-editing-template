@@ -36,7 +36,6 @@ const { data: totalPagesData, refresh: totalPagesRefresh } = await useAsyncData(
 	const result = await $directus.request(
 		readItems('posts', {
 			aggregate: { count: '*' },
-			filter: { status: { _eq: 'published' } },
 		}),
 	);
 	return { total: Number((result as Array<{ count: string }>)[0]?.count) || 0 };
@@ -50,29 +49,17 @@ const {
 } = await useAsyncData(
 	'paginated-posts',
 	async () => {
-		const { $directus, $readItemWithVersionFallbackToMain } = useNuxtApp();
+		const { $readItemsWithVersionFallbackToMain } = useNuxtApp();
 
-		const postIds = await $directus.request(
-			readItems('posts', {
+		const posts = (await $readItemsWithVersionFallbackToMain(
+			'posts',
+			{
 				limit: perPage,
 				page: currentPage.value,
 				sort: ['-published_at'],
-				fields: ['id'],
-				filter: { status: { _eq: 'published' } },
-			}),
-		);
-
-		const posts = (await Promise.all(
-			postIds.map((p) =>
-				$readItemWithVersionFallbackToMain(
-					'posts',
-					p.id,
-					{
-						fields: ['id', 'title', 'description', 'slug', 'image'],
-					},
-					version,
-				),
-			),
+				fields: ['id', 'title', 'description', 'slug', 'image'],
+			},
+			version,
 		)) as Post[];
 
 		return posts;
