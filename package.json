@@ -31,7 +31,7 @@
 	},
 	"devDependencies": {
 		"@directus/types": "15.0.2",
-		"@nuxt/devtools": "3.2.4",
+		"@nuxt/devtools": "3.3.1",
 		"@tailwindcss/typography": "0.5.19",
 		"@typescript-eslint/eslint-plugin": "8.59.0",
 		"@typescript-eslint/parser": "8.59.0",
